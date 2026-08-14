@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>شرک دونده - Subway Surfers Style</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        * { touch-action: none; }
+        body { margin: 0; overflow: hidden; font-family: Arial; user-select: none; -webkit-user-select: none; }
+        #score {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            font-size: 28px;
+            background: rgba(0,0,0,0.6);
+            padding: 8px 18px;
+            border-radius: 12px;
+            z-index: 10;
+            display: none;
+            border: 2px solid #FFD700;
+        }
+        #info {
+            position: absolute;
+            bottom: 120px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #fff;
+            font-size: 14px;
+            background: rgba(0,0,0,0.6);
+            padding: 6px;
+            z-index: 10;
+            display: none;
+            backdrop-filter: blur(5px);
+        }
+        #info span { margin: 0 10px; }
+        .key { 
+            background: rgba(255,255,255,0.2);
+            padding: 2px 8px;
+            border-radius: 5px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        #menu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.8);
+            z-index: 20;
+            color: white;
+        }
+        #menu h1 {
+            font-size: 48px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 30px rgba(255,200,0,0.5);
+            background: linear-gradient(45deg, #FFD700, #FF6B00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .char-select {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        .char-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 20px 30px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+            text-align: center;
+            min-width: 150px;
+            backdrop-filter: blur(10px);
+        }
+        .char-card:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+        .char-card.selected {
+            border-color: #FFD700;
+            background: rgba(255,215,0,0.2);
+            box-shadow: 0 0 30px rgba(255,215,0,0.3);
+        }
+        .char-card .emoji {
+            font-size: 80px;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .char-card .name {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        #startBtn {
+            padding: 15px 50px;
+            font-size: 24px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 5px 20px rgba(76,175,80,0.4);
+        }
+        #startBtn:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 8px 30px rgba(76,175,80,0.6);
+        }
+        #startBtn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        #gameOver {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.85);
+            z-index: 30;
+            color: white;
+        }
+        #gameOver h1 {
+            font-size: 60px;
+            color: #FF4444;
+            text-shadow: 0 0 30px rgba(255,0,0,0.5);
+        }
+        #gameOver .final-score {
+            font-size: 30px;
+            margin: 20px 0;
+        }
+        #restartBtn {
+            padding: 15px 50px;
+            font-size: 24px;
+            background: linear-gradient(45deg, #FF6B00, #FF4444);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+        #restartBtn:hover {
+            transform: scale(1.05);
+        }
+
+        /* ===== دکمه‌های موبایل ===== */
+        #mobileControls {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            z-index: 15;
+            display: none;
+            justify-content: space-between;
+            padding: 0 15px;
+            pointer-events: none;
+        }
+        #mobileControls > div {
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+        }
+        .ctrl-btn {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(8px);
+            color: white;
+            font-size: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: none;
+            transition: 0.15s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .ctrl-btn:active {
+            transform: scale(0.85);
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.7);
+        }
+        .ctrl-btn.left { background: rgba(255,100,100,0.25); border-color: rgba(255,100,100,0.5); }
+        .ctrl-btn.right { background: rgba(100,100,255,0.25); border-color: rgba(100,100,255,0.5); }
+        .ctrl-btn.up { background: rgba(100,255,100,0.25); border-color: rgba(100,255,100,0.5); }
+        .ctrl-btn.down { background: rgba(255,200,50,0.25); border-color: rgba(255,200,50,0.5); }
+        .ctrl-btn .icon { font-size: 28px; line-height: 1; }
+
+        @media (max-width: 768px) {
+            .ctrl-btn { width: 55px; height: 55px; font-size: 24px; }
+            .ctrl-btn .icon { font-size: 22px; }
+            #info { font-size: 12px; bottom: 100px; }
+            .char-select { gap: 20px; }
+            .char-card { padding: 15px 20px; min-width: 100px; }
+            .char-card .emoji { font-size: 50px; }
+            #menu h1 { font-size: 32px; }
+        }
+        @media (max-width: 480px) {
+            .ctrl-btn { width: 48px; height: 48px; font-size: 20px; }
+            .ctrl-btn .icon { font-size: 18px; }
+            #mobileControls { padding: 0 8px; }
+            #mobileControls > div { gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="score">🪙 0</div>
+    <div id="info">
+        <span>⬅️ ➡️ <span class="key">تغییر خط</span></span>
+        <span>⬆️ <span class="key">پرش</span></span>
+        <span>⬇️ <span class="key">لیز</span></span>
+    </div>
+
+    <div id="menu">
+        <h1>🎮 انتخاب کاراکتر</h1>
+        <div class="char-select">
+            <div class="char-card selected" data-char="shrek">
+                <span class="emoji">🧌</span>
+                <span class="name">شرک</span>
+                <div style="font-size:12px;color:#aaa;">سبز زرنگ</div>
+            </div>
+            <div class="char-card" data-char="kitty">
+                <span class="emoji">🐱</span>
+                <span class="name">کیتی</span>
+                <div style="font-size:12px;color:#aaa;">گربه صورتی</div>
+            </div>
+        </div>
+        <button id="startBtn">▶ شروع بازی</button>
+        <div style="margin-top:15px;font-size:14px;color:#888;">با کیبورد یا دکمه‌های موبایل کنترل کن</div>
+    </div>
+
+    <div id="gameOver">
+        <h1>💀 بازی تمام شد!</h1>
+        <div class="final-score">امتیاز: <span id="finalScore">0</span></div>
+        <button id="restartBtn">🔄 دوباره</button>
+    </div>
+
+    <!-- دکمه‌های کنترل موبایل -->
+    <div id="mobileControls">
+        <div>
+            <button class="ctrl-btn left" data-action="left"><span class="icon">⬅</span></button>
+            <button class="ctrl-btn right" data-action="right"><span class="icon">➡</span></button>
+        </div>
+        <div>
+            <button class="ctrl-btn up" data-action="up"><span class="icon">⬆</span></button>
+            <button class="ctrl-btn down" data-action="down"><span class="icon">⬇</span></button>
+        </div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        // ---------- عناصر DOM ----------
+        const menu = document.getElementById('menu');
+        const gameOverDiv = document.getElementById('gameOver');
+        const scoreDiv = document.getElementById('score');
+        const infoDiv = document.getElementById('info');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const finalScoreSpan = document.getElementById('finalScore');
+        const mobileControls = document.getElementById('mobileControls');
+        const charCards = document.querySelectorAll('.char-card');
+        let selectedChar = 'shrek';
+        let gameLoop = null;
+
+        // تشخیص موبایل
+        const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|Opera Mini|IEMobile/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+        charCards.forEach(card => {
+            card.addEventListener('click', () => {
+                charCards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedChar = card.dataset.char;
+                startBtn.disabled = false;
+            });
+        });
+
+        startBtn.addEventListener('click', () => {
+            menu.style.display = 'none';
+            scoreDiv.style.display = 'block';
+            infoDiv.style.display = 'block';
+            if (isMobile) mobileControls.style.display = 'flex';
+            gameOverDiv.style.display = 'none';
+            if (gameLoop) {
+                cancelAnimationFrame(gameLoop);
+                document.body.querySelectorAll('canvas').forEach(c => c.remove());
+            }
+            initGame();
+        });
+
+        restartBtn.addEventListener('click', () => {
+            gameOverDiv.style.display = 'none';
+            scoreDiv.style.display = 'block';
+            infoDiv.style.display = 'block';
+            if (isMobile) mobileControls.style.display = 'flex';
+            if (gameLoop) {
+                cancelAnimationFrame(gameLoop);
+                document.body.querySelectorAll('canvas').forEach(c => c.remove());
+            }
+            initGame();
+        });
+
+        function initGame() {
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87CEEB);
+
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 5, 10);
+            camera.lookAt(0, 1.5, -5);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            document.body.appendChild(renderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0x404060, 0.6);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+            dirLight.position.set(10, 15, 10);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            scene.add(dirLight);
+
+            const fillLight = new THREE.DirectionalLight(0xffccaa, 0.4);
+            fillLight.position.set(-10, 5, 10);
+            scene.add(fillLight);
+
+            const backLight = new THREE.DirectionalLight(0x88ccff, 0.3);
+            backLight.position.set(0, 2, -10);
+            scene.add(backLight);
+
+            // جاده
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x444444 });
+            const road = new THREE.Mesh(new THREE.PlaneGeometry(20, 120), roadMat);
+            road.rotation.x = -Math.PI / 2;
+            road.position.z = -30;
+            road.receiveShadow = true;
+            scene.add(road);
+
+            for (let i = 0; i < 70; i++) {
+                const lineMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+                const line = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 1.8), lineMat);
+                line.rotation.x = -Math.PI / 2;
+                const xPos = (i % 2 === 0) ? -2.3 : 2.3;
+                line.position.set(xPos, 0.01, -i * 1.8);
+                scene.add(line);
+            }
+
+            const grassMat = new THREE.MeshStandardMaterial({ color: 0x4CAF50 });
+            for (let side = -1; side <= 1; side += 2) {
+                const grass = new THREE.Mesh(new THREE.PlaneGeometry(8, 120), grassMat);
+                grass.rotation.x = -Math.PI / 2;
+                grass.position.set(side * 13, 0.01, -30);
+                scene.add(grass);
+            }
+
+            // کاراکتر
+            const characterGroup = new THREE.Group();
+            if (selectedChar === 'shrek') {
+                const lowerMat = new THREE.MeshStandardMaterial({ color: 0x4A7A2E });
+                const lower = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.6, 0.7), lowerMat);
+                lower.position.set(0, 0.5, 0);
+                lower.castShadow = true;
+                characterGroup.add(lower);
+
+                const upperMat = new THREE.MeshStandardMaterial({ color: 0x6D4C2A });
+                const upper = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.6, 0.7), upperMat);
+                upper.position.set(0, 1.0, 0);
+                upper.castShadow = true;
+                characterGroup.add(upper);
+
+                const headMat = new THREE.MeshStandardMaterial({ color: 0x6B9B45 });
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 0.7), headMat);
+                head.position.set(0, 1.6, 0);
+                head.castShadow = true;
+                characterGroup.add(head);
+
+                const earMat = new THREE.MeshStandardMaterial({ color: 0x5D8A3C });
+                for (let side = -1; side <= 1; side += 2) {
+                    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.4, 6), earMat);
+                    ear.position.set(side * 0.5, 1.9, 0);
+                    ear.rotation.z = side * 0.3;
+                    characterGroup.add(ear);
+                }
+
+                const legMat = new THREE.MeshStandardMaterial({ color: 0x4A7A2E });
+                const legs = [];
+                for (let side = -1; side <= 1; side += 2) {
+                    const legGroup = new THREE.Group();
+                    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.4, 0.25), legMat);
+                    leg.position.set(0, -0.2, 0);
+                    leg.castShadow = true;
+                    legGroup.add(leg);
+                    
+                    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x3d2b1f });
+                    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.35), shoeMat);
+                    shoe.position.set(0, -0.35, 0.08);
+                    shoe.castShadow = true;
+                    legGroup.add(shoe);
+                    
+                    legGroup.position.set(side * 0.35, 0.19, 0);
+                    characterGroup.add(legGroup);
+                    legs.push(legGroup);
+                }
+
+                const armMat = new THREE.MeshStandardMaterial({ color: 0x5D8A3C });
+                for (let side = -1; side <= 1; side += 2) {
+                    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.5, 0.15), armMat);
+                    arm.position.set(side * 0.65, 0.9, 0);
+                    arm.castShadow = true;
+                    characterGroup.add(arm);
+                }
+
+                characterGroup.userData.legs = legs;
+            } else {
+                const bodyColor = 0xFFF0F5;
+                const headColor = 0xFFE4E1;
+                const lightPink = 0xFFB6C1;
+                const white = 0xFFFFFF;
+                
+                const headMat = new THREE.MeshStandardMaterial({ color: headColor });
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), headMat);
+                head.scale.set(1.0, 0.9, 0.85);
+                head.position.set(0, 1.1, 0);
+                head.castShadow = true;
+                characterGroup.add(head);
+
+                const earMat = new THREE.MeshStandardMaterial({ color: headColor });
+                for (let side = -1; side <= 1; side += 2) {
+                    const earGroup = new THREE.Group();
+                    const earOuter = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.35, 8), earMat);
+                    earOuter.position.set(0, 0.1, 0);
+                    earOuter.rotation.z = side * 0.2;
+                    earGroup.add(earOuter);
+                    
+                    const earInnerMat = new THREE.MeshStandardMaterial({ color: lightPink });
+                    const earInner = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 8), earInnerMat);
+                    earInner.position.set(0, 0.06, 0);
+                    earInner.rotation.z = side * 0.2;
+                    earGroup.add(earInner);
+                    
+                    earGroup.position.set(side * 0.35, 1.40, 0);
+                    earGroup.rotation.x = -0.15;
+                    earGroup.rotation.z = side * 0.25;
+                    characterGroup.add(earGroup);
+                }
+
+                const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor });
+                const body = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 12), bodyMat);
+                body.scale.set(1.0, 0.9, 0.8);
+                body.position.set(0, 0.4, 0);
+                body.castShadow = true;
+                characterGroup.add(body);
+
+                const bellyMat = new THREE.MeshStandardMaterial({ color: 0xFFFAFA });
+                const belly = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), bellyMat);
+                belly.scale.set(1.0, 0.8, 0.6);
+                belly.position.set(0, 0.35, 0.35);
+                characterGroup.add(belly);
+
+                const legMat = new THREE.MeshStandardMaterial({ color: bodyColor });
+                const legs = [];
+                for (let side = -1; side <= 1; side += 2) {
+                    const legGroup = new THREE.Group();
+                    const leg = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), legMat);
+                    leg.scale.set(1.0, 0.7, 1.0);
+                    leg.position.set(0, -0.08, 0);
+                    leg.castShadow = true;
+                    legGroup.add(leg);
+                    
+                    const pawMat = new THREE.MeshStandardMaterial({ color: white });
+                    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), pawMat);
+                    paw.scale.set(1.0, 0.35, 1.3);
+                    paw.position.set(0, -0.2, 0.06);
+                    legGroup.add(paw);
+                    
+                    legGroup.position.set(side * 0.32, 0.02, 0);
+                    characterGroup.add(legGroup);
+                    legs.push(legGroup);
+                }
+
+                const armMat = new THREE.MeshStandardMaterial({ color: bodyColor });
+                for (let side = -1; side <= 1; side += 2) {
+                    const armGroup = new THREE.Group();
+                    const arm = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), armMat);
+                    arm.scale.set(1.0, 0.9, 0.8);
+                    arm.position.set(0, 0.02, 0);
+                    arm.castShadow = true;
+                    armGroup.add(arm);
+                    
+                    const handMat = new THREE.MeshStandardMaterial({ color: white });
+                    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), handMat);
+                    hand.scale.set(1.0, 0.7, 1.0);
+                    hand.position.set(0, -0.1, 0);
+                    armGroup.add(hand);
+                    
+                    armGroup.position.set(side * 0.54, 0.55, 0);
+                    armGroup.rotation.z = side * 0.15;
+                    characterGroup.add(armGroup);
+                }
+
+                const tailMat = new THREE.MeshStandardMaterial({ color: bodyColor });
+                const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.4, 8), tailMat);
+                tail.position.set(0, 0.35, -0.55);
+                tail.rotation.x = 0.7;
+                tail.rotation.z = 0.2;
+                characterGroup.add(tail);
+
+                characterGroup.userData.legs = legs;
+            }
+
+            characterGroup.position.set(0, 0.3, 0);
+            characterGroup.castShadow = true;
+            scene.add(characterGroup);
+
+            // سکه‌ها
+            const coins = [];
+            const coinMat = new THREE.MeshStandardMaterial({ color: 0xFFD700, emissive: 0x442200, emissiveIntensity: 0.3 });
+            const lanePositions = [-3.5, 0, 3.5];
+            
+            function createCoin(laneIndex, z) {
+                const x = lanePositions[laneIndex];
+                const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 12), coinMat);
+                coin.position.set(x, 0.8, z);
+                coin.rotation.x = Math.PI / 2;
+                coin.castShadow = true;
+                scene.add(coin);
+                coins.push(coin);
+            }
+
+            let zPos = -5;
+            while (zPos > -55) {
+                let numLanes = 3;
+                const rand = Math.random();
+                if (rand < 0.15) numLanes = 2;
+                else if (rand < 0.05) numLanes = 1;
+                
+                const lanes = [];
+                const available = [0, 1, 2];
+                for (let i = 0; i < numLanes; i++) {
+                    const idx = Math.floor(Math.random() * available.length);
+                    lanes.push(available[idx]);
+                    available.splice(idx, 1);
+                }
+                
+                for (const lane of lanes) {
+                    createCoin(lane, zPos);
+                }
+                zPos -= 3.0 + Math.random() * 1.5;
+            }
+
+            // ===== موانع =====
+            const obstacles = [];
+            
+            // 1. ماشین
+            function createCar(laneIndex, z) {
+                const group = new THREE.Group();
+                const x = lanePositions[laneIndex];
+                
+                const bodyMat = new THREE.MeshStandardMaterial({ color: 0xFF3333 });
+                const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.2, 3.8), bodyMat);
+                body.position.y = 0.7;
+                body.castShadow = true;
+                group.add(body);
+                
+                const cabinMat = new THREE.MeshStandardMaterial({ color: 0x88CCFF });
+                const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.7, 1.6), cabinMat);
+                cabin.position.set(0, 1.4, -0.4);
+                cabin.castShadow = true;
+                group.add(cabin);
+                
+                const wheelMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
+                for (let side = -1; side <= 1; side += 2) {
+                    for (let front = -1; front <= 1; front += 2) {
+                        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.15, 8), wheelMat);
+                        wheel.rotation.x = Math.PI / 2;
+                        wheel.position.set(side * 1.2, 0.15, front * 1.4);
+                        group.add(wheel);
+                    }
+                }
+                
+                const lightMat = new THREE.MeshStandardMaterial({ color: 0xFFFF00, emissive: 0xFFFF00, emissiveIntensity: 0.3 });
+                for (let side = -1; side <= 1; side += 2) {
+                    const light = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), lightMat);
+                    light.position.set(side * 0.8, 0.7, -1.9);
+                    group.add(light);
+                }
+                
+                const rearLightMat = new THREE.MeshStandardMaterial({ color: 0xFF0000, emissive: 0xFF0000, emissiveIntensity: 0.2 });
+                for (let side = -1; side <= 1; side += 2) {
+                    const rearLight = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), rearLightMat);
+                    rearLight.position.set(side * 0.8, 0.7, 1.9);
+                    group.add(rearLight);
+                }
+                
+                const bumperMat = new THREE.MeshStandardMaterial({ color: 0x888888 });
+                const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.4, 0.4), bumperMat);
+                frontBumper.position.set(0, 0.35, -2.0);
+                group.add(frontBumper);
+                
+                const rearBumper = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.4, 0.4), bumperMat);
+                rearBumper.position.set(0, 0.35, 2.0);
+                group.add(rearBumper);
+                
+                const glassMat = new THREE.MeshStandardMaterial({ color: 0x88DDFF, transparent: true, opacity: 0.5 });
+                const windshield = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.8), glassMat);
+                windshield.position.set(0, 1.2, -1.8);
+                windshield.rotation.x = 0.2;
+                group.add(windshield);
+                
+                const rearGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.8), glassMat);
+                rearGlass.position.set(0, 1.2, 1.8);
+                rearGlass.rotation.x = -0.2;
+                group.add(rearGlass);
+                
+                group.position.set(x, 0, z);
+                
+                group.userData = {
+                    type: 'car',
+                    lane: laneIndex
+                };
+                
+                scene.add(group);
+                obstacles.push(group);
+                return group;
+            }
+            
+            // 2. تنه درخت افتاده
+            function createFallenTree(laneIndex, z) {
+                const group = new THREE.Group();
+                const x = lanePositions[laneIndex];
+                
+                const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8B4513 });
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 1.8, 8), trunkMat);
+                trunk.rotation.z = 0.3;
+                trunk.rotation.x = Math.PI / 2;
+                trunk.position.y = 0.15;
+                trunk.castShadow = true;
+                group.add(trunk);
+                
+                const rootMat = new THREE.MeshStandardMaterial({ color: 0x6B3410 });
+                const root = new THREE.Mesh(new THREE.SphereGeometry(0.25, 6, 6), rootMat);
+                root.position.set(-0.85, 0.1, 0);
+                root.scale.set(1, 0.5, 0.7);
+                group.add(root);
+                
+                const branchMat = new THREE.MeshStandardMaterial({ color: 0x7A4A2A });
+                for (let i = 0; i < 4; i++) {
+                    const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.07, 0.25, 4), branchMat);
+                    const angle = (i / 4) * Math.PI * 2;
+                    branch.position.set(Math.cos(angle) * 0.15, 0.2, Math.sin(angle) * 0.15);
+                    branch.rotation.z = Math.cos(angle) * 0.6;
+                    branch.rotation.x = Math.sin(angle) * 0.6 + Math.PI / 2;
+                    group.add(branch);
+                }
+                
+                const cutMat = new THREE.MeshStandardMaterial({ color: 0xD2A679 });
+                const cut = new THREE.Mesh(new THREE.CircleGeometry(0.3, 8), cutMat);
+                cut.position.set(0.85, 0.15, 0);
+                cut.rotation.y = Math.PI / 2;
+                group.add(cut);
+                
+                group.position.set(x, 0, z);
+                
+                group.userData = {
+                    type: 'tree',
+                    lane: laneIndex
+                };
+                
+                scene.add(group);
+                obstacles.push(group);
+                return group;
+            }
+            
+            // 3. پی‌پی
+            function createPiPi(laneIndex, z) {
+                const group = new THREE.Group();
+                const x = lanePositions[laneIndex];
+                
+                const colors = [0x8B6914, 0xA0522D, 0xCD853F];
+                const sizes = [0.4, 0.32, 0.24];
+                const heights = [0.3, 0.8, 1.25];
+                
+                for (let i = 0; i < 3; i++) {
+                    const mat = new THREE.MeshStandardMaterial({ 
+                        color: colors[i],
+                        emissive: colors[i],
+                        emissiveIntensity: 0.05
+                    });
+                    const sphere = new THREE.Mesh(new THREE.SphereGeometry(sizes[i], 12, 12), mat);
+                    sphere.position.y = heights[i];
+                    sphere.castShadow = true;
+                    group.add(sphere);
+                }
+                
+                const baseMat = new THREE.MeshStandardMaterial({ color: 0x6B4E2A });
+                const base = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.1, 8), baseMat);
+                base.position.y = 0.05;
+                group.add(base);
+                
+                group.position.set(x, 0, z);
+                
+                group.userData = {
+                    type: 'pipi',
+                    lane: laneIndex
+                };
+                
+                scene.add(group);
+                obstacles.push(group);
+                return group;
+            }
+            
+            // 4. درخت با چوب (فقط در چمن کناری - فقط لیز)
+            function createBranchTree(side, z) {
+                const group = new THREE.Group();
+                
+                const treeX = side * 9.0;
+                const targetLaneX = side * 3.5;
+                const branchLength = Math.abs(treeX - targetLaneX);
+                
+                // تنه
+                const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5D3A1A });
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 3.5, 8), trunkMat);
+                trunk.position.set(treeX, 1.75, 0);
+                trunk.castShadow = true;
+                group.add(trunk);
+                
+                // ریشه
+                const rootMat = new THREE.MeshStandardMaterial({ color: 0x4A2A0A });
+                for (let i = 0; i < 5; i++) {
+                    const angle = (i / 5) * Math.PI * 2;
+                    const root = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.15, 0.6 + Math.random() * 0.4, 5), rootMat);
+                    root.position.set(
+                        treeX + Math.cos(angle) * 0.5,
+                        0.15,
+                        Math.sin(angle) * 0.5
+                    );
+                    root.rotation.z = Math.cos(angle) * 0.5;
+                    root.rotation.x = Math.sin(angle) * 0.5;
+                    group.add(root);
+                }
+                
+                // برگ‌ها
+                const leafMat = new THREE.MeshStandardMaterial({ color: 0x1B7A1B });
+                const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x2E8B2E });
+                const leafMat3 = new THREE.MeshStandardMaterial({ color: 0x3CA03C });
+                
+                const leafPositions = [
+                    [treeX, 3.2, 0],
+                    [treeX - 0.6 * side, 3.6, 0.6],
+                    [treeX + 0.6 * side, 3.6, -0.6],
+                    [treeX, 4.0, 0.8],
+                    [treeX - 0.8 * side, 3.8, -0.8],
+                    [treeX + 0.8 * side, 3.2, 0.4],
+                ];
+                
+                leafPositions.forEach((pos, index) => {
+                    const mat = [leafMat, leafMat2, leafMat3][index % 3];
+                    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.6 + Math.random() * 0.4, 7, 7), mat);
+                    leaf.position.set(pos[0], pos[1], pos[2]);
+                    leaf.scale.set(1, 0.7 + Math.random() * 0.3, 1);
+                    leaf.castShadow = true;
+                    group.add(leaf);
+                });
+                
+                for (let i = 0; i < 8; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = 0.4 + Math.random() * 0.9;
+                    const height = 2.8 + Math.random() * 1.5;
+                    const mat = [leafMat, leafMat2, leafMat3][i % 3];
+                    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.25 + Math.random() * 0.3, 6, 6), mat);
+                    leaf.position.set(
+                        treeX + Math.cos(angle) * radius,
+                        height,
+                        Math.sin(angle) * radius
+                    );
+                    leaf.scale.set(1, 0.7, 1);
+                    group.add(leaf);
+                }
+                
+                // چوب
+                const branchMat = new THREE.MeshStandardMaterial({ color: 0x8B5A2B });
+                const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, branchLength, 6), branchMat);
+                const midX = (treeX + targetLaneX) / 2;
+                branch.position.set(midX, 0.9, 0);
+                branch.castShadow = true;
+                group.add(branch);
+                
+                // چوب کمکی
+                const branch2 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, branchLength * 0.6, 6), branchMat);
+                const midX2 = (treeX + targetLaneX) / 2 - side * 0.5;
+                branch2.position.set(midX2, 1.1, 0.12);
+                branch2.castShadow = true;
+                group.add(branch2);
+                
+                // نوک چوب
+                const tipMat = new THREE.MeshStandardMaterial({ color: 0xA0724A });
+                const tip = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), tipMat);
+                tip.position.set(targetLaneX, 0.9, 0);
+                group.add(tip);
+                
+                // برگ روی چوب
+                const smallLeafMat = new THREE.MeshStandardMaterial({ color: 0x4CAF50 });
+                for (let i = 0; i < 3; i++) {
+                    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.08, 5, 5), smallLeafMat);
+                    const pos = treeX + (targetLaneX - treeX) * (0.2 + i * 0.3);
+                    leaf.position.set(pos, 0.9 + 0.15, (i % 2) * 0.12);
+                    leaf.scale.set(1.5, 0.5, 1);
+                    group.add(leaf);
+                }
+                
+                group.position.set(0, 0, z);
+                
+                group.userData = {
+                    type: 'branch_tree',
+                    side: side,
+                    branchEnd: targetLaneX
+                };
+                
+                scene.add(group);
+                obstacles.push(group);
+                return group;
+            }
+            
+            // تولید موانع
+            function generateObstacles() {
+                let zPos = -10;
+                let lastType = '';
+                let lastLane = -1;
+                
+                while (zPos > -60) {
+                    const gap = 5 + Math.random() * 4;
+                    zPos -= gap;
+                    
+                    let types = ['car', 'tree', 'pipi', 'branch_tree'];
+                    
+                    if (lastType === 'car') types = ['tree', 'pipi', 'branch_tree'];
+                    else if (lastType === 'tree') types = ['car', 'pipi', 'branch_tree'];
+                    else if (lastType === 'pipi') types = ['car', 'tree', 'branch_tree'];
+                    else if (lastType === 'branch_tree') types = ['car', 'tree', 'pipi'];
+                    
+                    const type = types[Math.floor(Math.random() * types.length)];
+                    
+                    let lane;
+                    let side;
+                    
+                    if (type === 'branch_tree') {
+                        side = Math.random() > 0.5 ? -1 : 1;
+                        lane = -1;
+                    } else {
+                        let lanes = [0, 1, 2];
+                        if (lastLane !== -1) {
+                            lanes = lanes.filter(l => l !== lastLane);
+                        }
+                        lane = lanes[Math.floor(Math.random() * lanes.length)];
+                    }
+                    
+                    if (type === 'car') {
+                        createCar(lane, zPos);
+                    } else if (type === 'tree') {
+                        createFallenTree(lane, zPos);
+                    } else if (type === 'pipi') {
+                        createPiPi(lane, zPos);
+                    } else if (type === 'branch_tree') {
+                        createBranchTree(side, zPos);
+                    }
+                    
+                    lastType = type;
+                    if (type !== 'branch_tree') {
+                        lastLane = lane;
+                    }
+                }
+            }
+            
+            generateObstacles();
+
+            // متغیرهای حرکت
+            let currentLane = 1;
+            let targetX = 0;
+            let isJumping = false, jumpHeight = 0, jumpSpeed = 0.18;
+            let isSliding = false;
+            let score = 0;
+            let walkTime = 0;
+            const legs = characterGroup.userData.legs;
+            let gameOver = false;
+            let speed = 0.2;
+            const MAX_JUMP_HEIGHT = 2.6;
+
+            // ===== کنترل‌های کیبورد =====
+            document.addEventListener('keydown', (e) => {
+                if (gameOver) return;
+                switch(e.key) {
+                    case 'ArrowLeft': 
+                        if (currentLane > 0) {
+                            currentLane--;
+                            targetX = lanePositions[currentLane];
+                        }
+                        e.preventDefault();
+                        break;
+                    case 'ArrowRight': 
+                        if (currentLane < 2) {
+                            currentLane++;
+                            targetX = lanePositions[currentLane];
+                        }
+                        e.preventDefault();
+                        break;
+                    case 'ArrowUp': 
+                        if (!isJumping) {
+                            isJumping = true;
+                            jumpHeight = 0;
+                            jumpSpeed = 0.18;
+                        }
+                        e.preventDefault();
+                        break;
+                    case 'ArrowDown': 
+                        if (!isJumping) {
+                            isSliding = true;
+                        }
+                        e.preventDefault();
+                        break;
+                }
+            });
+
+            document.addEventListener('keyup', (e) => {
+                if (e.key === 'ArrowDown') {
+                    isSliding = false;
+                    e.preventDefault();
+                }
+            });
+
+            // ===== کنترل‌های موبایل =====
+            const ctrlBtns = document.querySelectorAll('.ctrl-btn');
+            
+            ctrlBtns.forEach(btn => {
+                const action = btn.dataset.action;
+                
+                const startAction = (e) => {
+                    e.preventDefault();
+                    if (gameOver) return;
+                    
+                    switch(action) {
+                        case 'left':
+                            if (currentLane > 0) {
+                                currentLane--;
+                                targetX = lanePositions[currentLane];
+                            }
+                            break;
+                        case 'right':
+                            if (currentLane < 2) {
+                                currentLane++;
+                                targetX = lanePositions[currentLane];
+                            }
+                            break;
+                        case 'up':
+                            if (!isJumping) {
+                                isJumping = true;
+                                jumpHeight = 0;
+                                jumpSpeed = 0.18;
+                            }
+                            break;
+                        case 'down':
+                            if (!isJumping) {
+                                isSliding = true;
+                            }
+                            break;
+                    }
+                };
+                
+                const endAction = (e) => {
+                    e.preventDefault();
+                    if (action === 'down') {
+                        isSliding = false;
+                    }
+                };
+                
+                btn.addEventListener('touchstart', startAction, { passive: false });
+                btn.addEventListener('touchend', endAction, { passive: false });
+                btn.addEventListener('touchcancel', endAction, { passive: false });
+                btn.addEventListener('mousedown', startAction);
+                btn.addEventListener('mouseup', endAction);
+                btn.addEventListener('mouseleave', endAction);
+            });
+
+            // تشخیص برخورد
+            function checkCollision(obstacle) {
+                const charX = characterGroup.position.x;
+                const charZ = characterGroup.position.z;
+                const charY = characterGroup.position.y;
+                
+                if (obstacle.userData.type === 'car') {
+                    const dx = charX - obstacle.position.x;
+                    const dz = charZ - obstacle.position.z;
+                    const dist = Math.sqrt(dx*dx + dz*dz);
+                    if (dist < 2.2) {
+                        return true; // فقط تغییر جهت
+                    }
+                }
+                else if (obstacle.userData.type === 'tree') {
+                    const dx = charX - obstacle.position.x;
+                    const dz = charZ - obstacle.position.z;
+                    const dist = Math.sqrt(dx*dx + dz*dz);
+                    if (dist < 0.7) {
+                        if (isJumping && charY > 0.7) return false;
+                        return true;
+                    }
+                }
+                else if (obstacle.userData.type === 'pipi') {
+                    const dx = charX - obstacle.position.x;
+                    const dz = charZ - obstacle.position.z;
+                    const dist = Math.sqrt(dx*dx + dz*dz);
+                    if (dist < 0.6) {
+                        if (isJumping && charY > 1.3) return false;
+                        return true;
+                    }
+                }
+                else if (obstacle.userData.type === 'branch_tree') {
+                    const branchEndX = obstacle.userData.branchEnd;
+                    const dx = charX - branchEndX;
+                    const dz = charZ - obstacle.position.z;
+                    const dist = Math.sqrt(dx*dx + dz*dz);
+                    
+                    if (dist < 1.0) {
+                        if (isSliding && charY < 0.25) {
+                            return false;
+                        }
+                        return true;
+                    }
+                }
+                
+                return false;
+            }
+
+            // حلقه بازی
+            function animate() {
+                if (gameOver) {
+                    renderer.render(scene, camera);
+                    return;
+                }
+                
+                gameLoop = requestAnimationFrame(animate);
+
+                const dx = targetX - characterGroup.position.x;
+                if (Math.abs(dx) > 0.01) {
+                    characterGroup.position.x += dx * 0.15;
+                } else {
+                    characterGroup.position.x = targetX;
+                }
+
+                walkTime += 0.12;
+                const legAngle = Math.sin(walkTime) * 0.4;
+                if (legs) {
+                    legs.forEach((leg, index) => {
+                        const direction = index === 0 ? 1 : -1;
+                        leg.rotation.x = legAngle * direction;
+                    });
+                }
+
+                if (isJumping) {
+                    jumpHeight += jumpSpeed;
+                    characterGroup.position.y = 0.3 + jumpHeight;
+                    if (jumpHeight >= MAX_JUMP_HEIGHT) {
+                        jumpSpeed = -0.18;
+                    }
+                    if (jumpHeight <= 0) {
+                        isJumping = false;
+                        jumpSpeed = 0.18;
+                        characterGroup.position.y = 0.3;
+                    }
+                }
+
+                if (isSliding) {
+                    characterGroup.scale.y = 0.5;
+                    characterGroup.position.y = 0.15;
+                } else {
+                    characterGroup.scale.y = 1;
+                    if (!isJumping) characterGroup.position.y = 0.3;
+                }
+
+                coins.forEach(coin => {
+                    coin.rotation.z += 0.03;
+                    coin.position.y = 0.8 + Math.sin(Date.now() / 500 + coin.position.x) * 0.1;
+                });
+
+                road.position.z += speed;
+                if (road.position.z > 10) road.position.z = -50;
+
+                scene.children.forEach(child => {
+                    if (child.isMesh && child.geometry.type === 'PlaneGeometry' && 
+                        child.material.color && child.material.color.getHex() === 0xffffff &&
+                        child.position.x !== 0) {
+                        child.position.z += speed;
+                        if (child.position.z > 10) child.position.z = -60;
+                    }
+                });
+
+                coins.forEach(coin => {
+                    coin.position.z += speed;
+                    if (coin.position.z > 10) {
+                        const laneIndex = lanePositions.findIndex(pos => Math.abs(pos - coin.position.x) < 0.1);
+                        if (laneIndex !== -1) {
+                            coin.position.z = -50 - Math.random() * 20;
+                            coin.position.x = lanePositions[laneIndex];
+                        } else {
+                            const newLane = Math.floor(Math.random() * 3);
+                            coin.position.z = -50 - Math.random() * 20;
+                            coin.position.x = lanePositions[newLane];
+                        }
+                    }
+                });
+
+                obstacles.forEach(obs => {
+                    obs.position.z += speed;
+                    
+                    if (obs.position.z > 10) {
+                        obs.position.z = -50 - Math.random() * 20;
+                        if (obs.userData.type === 'branch_tree') {
+                            const newSide = Math.random() > 0.5 ? -1 : 1;
+                            obs.userData.side = newSide;
+                            const treeX = newSide * 9.0;
+                            const targetLaneX = newSide * 3.5;
+                            obs.userData.branchEnd = targetLaneX;
+                            
+                            obs.children.forEach(child => {
+                                if (child.geometry.type === 'CylinderGeometry' && child.position.x === 0) {
+                                    child.position.x = treeX;
+                                }
+                            });
+                        } else {
+                            const newLane = Math.floor(Math.random() * 3);
+                            obs.position.x = lanePositions[newLane];
+                            obs.userData.lane = newLane;
+                        }
+                    }
+                });
+
+                // جمع‌آوری سکه
+                const charX = characterGroup.position.x;
+                const charZ = characterGroup.position.z;
+                const charY = characterGroup.position.y;
+                
+                for (let i = coins.length - 1; i >= 0; i--) {
+                    const coin = coins[i];
+                    const dx = charX - coin.position.x;
+                    const dz = charZ - coin.position.z;
+                    const dist = Math.sqrt(dx*dx + dz*dz);
+                    if (dist < 0.8 && charY < 1.8) {
+                        scene.remove(coin);
+                        coins.splice(i, 1);
+                        score++;
+                        scoreDiv.innerHTML = `🪙 ${score}`;
+                        
+                        const newLane = Math.floor(Math.random() * 3);
+                        createCoin(newLane, -50 - Math.random() * 20);
+                    }
+                }
+
+                for (const obs of obstacles) {
+                    if (checkCollision(obs)) {
+                        gameOver = true;
+                        gameOverDiv.style.display = 'flex';
+                        finalScoreSpan.textContent = score;
+                        scoreDiv.style.display = 'none';
+                        infoDiv.style.display = 'none';
+                        if (isMobile) mobileControls.style.display = 'none';
+                        return;
+                    }
+                }
+
+                camera.position.x += (characterGroup.position.x * 0.3 - camera.position.x) * 0.05;
+                camera.position.z = 10;
+                camera.lookAt(characterGroup.position.x * 0.1, 1.5, -5);
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            console.log('🎮 بازی با کاراکتر:', selectedChar);
+            console.log('🚗 ماشین: فقط تغییر جهت');
+            console.log('🌳 تنه درخت: تغییر جهت + پرش');
+            console.log('🔴 پی‌پی: پرش + تغییر جهت');
+            console.log('🌿 درخت با چوب (در چمن کناری): فقط لیز');
+        }
+    </script>
+</body>
+</html>
