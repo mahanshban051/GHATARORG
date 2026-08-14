@@ -20,27 +20,6 @@
             display: none;
             border: 2px solid #FFD700;
         }
-        #info {
-            position: absolute;
-            bottom: 120px;
-            left: 0;
-            right: 0;
-            text-align: center;
-            color: #fff;
-            font-size: 14px;
-            background: rgba(0,0,0,0.6);
-            padding: 6px;
-            z-index: 10;
-            display: none;
-            backdrop-filter: blur(5px);
-        }
-        #info span { margin: 0 10px; }
-        .key { 
-            background: rgba(255,255,255,0.2);
-            padding: 2px 8px;
-            border-radius: 5px;
-            border: 1px solid rgba(255,255,255,0.3);
-        }
         #menu {
             position: absolute;
             top: 0;
@@ -205,7 +184,6 @@
         @media (max-width: 768px) {
             .ctrl-btn { width: 55px; height: 55px; font-size: 24px; }
             .ctrl-btn .icon { font-size: 22px; }
-            #info { font-size: 12px; bottom: 100px; }
             .char-select { gap: 20px; }
             .char-card { padding: 15px 20px; min-width: 100px; }
             .char-card .emoji { font-size: 50px; }
@@ -221,6 +199,7 @@
 </head>
 <body>
     <div id="score">🪙 0</div>
+
     <div id="menu">
         <h1>🎮 انتخاب کاراکتر</h1>
         <div class="char-select">
@@ -272,7 +251,6 @@
         const menu = document.getElementById('menu');
         const gameOverDiv = document.getElementById('gameOver');
         const scoreDiv = document.getElementById('score');
-        const infoDiv = document.getElementById('info');
         const startBtn = document.getElementById('startBtn');
         const restartBtn = document.getElementById('restartBtn');
         const finalScoreSpan = document.getElementById('finalScore');
@@ -296,7 +274,6 @@
         startBtn.addEventListener('click', () => {
             menu.style.display = 'none';
             scoreDiv.style.display = 'block';
-            infoDiv.style.display = 'block';
             if (isMobile) mobileControls.style.display = 'flex';
             gameOverDiv.style.display = 'none';
             if (gameLoop) {
@@ -309,7 +286,6 @@
         restartBtn.addEventListener('click', () => {
             gameOverDiv.style.display = 'none';
             scoreDiv.style.display = 'block';
-            infoDiv.style.display = 'block';
             if (isMobile) mobileControls.style.display = 'flex';
             if (gameLoop) {
                 cancelAnimationFrame(gameLoop);
@@ -1181,7 +1157,6 @@
                         gameOverDiv.style.display = 'flex';
                         finalScoreSpan.textContent = score;
                         scoreDiv.style.display = 'none';
-                        infoDiv.style.display = 'none';
                         if (isMobile) mobileControls.style.display = 'none';
                         return;
                     }
